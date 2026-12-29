@@ -1,6 +1,6 @@
 # Lab Verification Log
 
-**Status:** In progress — Phases 1–3 completed; Phase 4 completion assumed pending operator confirmation; subsequent lab exercises pending.
+**Status:** In progress — Phases 1–4 completed; subsequent lab exercises pending.
 **Last updated:** December 29, 2026
 
 ## Verification Results
@@ -26,12 +26,12 @@
 | Automatic workstation locking | WS01 locks after 300 seconds of inactivity | PASS — Operator-confirmed behavioral test | Manual observation; [policy verification](./03-group-policy-automation/04-gpo-verification.png) |
 | Group Policy report | Resultant policy HTML report generated | PASS — Operator-confirmed | [Group Policy report](./03-group-policy-automation/group-policy-report.html) |
 | PowerShell user audit | Lab user account information exported to CSV | PASS — Operator-confirmed | [Audit screenshot](./03-group-policy-automation/06-powershell-user-audit.png), [CSV report](./03-group-policy-automation/ad-user-audit.csv) |
-| Finance directory creation | Finance directory and synthetic test document exist | PASS — Assumed; confirm evidence | [Finance directory](./04-least-privilege-resource-access/01-finance-directory.png) |
-| NTFS permissions | Administrators and SYSTEM have full control; Finance-Readers has read-only access | PASS — Assumed; confirm evidence | [NTFS permissions](./04-least-privilege-resource-access/02-ntfs-permissions.png) |
-| SMB share permissions | FinanceLab grants Administrators full control and Finance-Readers read access | PASS — Assumed; confirm evidence | [SMB permissions](./04-least-privilege-resource-access/03-smb-share-permissions.png) |
-| Access control verification | Share permissions, NTFS ACL and group membership match the lab design | PASS — Assumed; confirm evidence | [PowerShell verification](./04-least-privilege-resource-access/04-access-control-verification.png) |
-| Finance-Readers access | Alex reads; cannot write | PASS — Assumed; confirm evidence | [Read test](./04-least-privilege-resource-access/05-authorized-read-access.png), [Write denial](./04-least-privilege-resource-access/06-write-access-denied.png) |
-| Unauthorized access | Jamie denied | PASS — Assumed; confirm evidence | [Access denial](./04-least-privilege-resource-access/07-unauthorized-access-denied.png) |
+| Finance directory creation | Finance directory and synthetic test document exist | PASS — Evidence confirmed | [Finance directory](./04-least-privilege-resource-access/01-finance-directory.png) |
+| NTFS permissions | Administrators and SYSTEM have full control; Finance-Readers has read-only access | PASS — Evidence confirmed | [NTFS permissions](./04-least-privilege-resource-access/02-ntfs-permissions.png) |
+| SMB share permissions | FinanceLab grants Administrators full control and Finance-Readers read access | PASS — Evidence confirmed | [SMB permissions](./04-least-privilege-resource-access/03-smb-share-permissions.png) |
+| Access control verification | Share permissions, NTFS ACL and group membership match the lab design | PASS — Evidence confirmed | [PowerShell verification](./04-least-privilege-resource-access/04-access-control-verification.png) |
+| Finance-Readers access | Alex reads; cannot write | PASS — Evidence confirmed | [Read test](./04-least-privilege-resource-access/05-authorized-read-access.png), [Write denial](./04-least-privilege-resource-access/06-write-access-denied.png) |
+| Unauthorized access | Jamie denied | PASS — Evidence confirmed | [Access denial](./04-least-privilege-resource-access/07-unauthorized-access-denied.png) |
 | Password reset | Password change and login succeed | Pending | — |
 | Account disable/enable | Fresh sign-in blocked, then restored | Pending | — |
 | DNS repair | Lookup fails then succeeds in a controlled troubleshooting exercise | Pending — Separate from closed INC-001 | — |
@@ -76,7 +76,7 @@
 
 ## Phase 4 — Least Privilege & Resource Access
 
-**Status:** Completion assumed from the Phase 4 closeout request; confirm the actual test outcomes against implementation evidence.
+**Status:** Completed — All Phase 4 verification checks passed, with evidence confirmed by the lab operator.
 
 - Created the Finance directory and synthetic quarterly report on DC01.
 - Configured restricted NTFS permissions and the FinanceLab SMB share.
@@ -85,7 +85,7 @@
 - Tested authorized read access and denied write access using Alex Finance's standard domain account.
 - Tested denied share access using Jamie Support's standard domain account.
 
-The Phase 4 PASS entries are provisional until the lab operator confirms the results. File deletion was not separately tested.
+All Phase 4 verification results are confirmed. File deletion was not separately tested.
 
 [View Phase 4 implementation documentation](./04-least-privilege-resource-access/README.md)
 
