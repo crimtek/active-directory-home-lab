@@ -1,6 +1,6 @@
 # Lab Verification Log
 
-**Status:** In progress — Phases 1–4 completed; subsequent lab exercises pending.
+**Status:** In progress — Phases 1–5 completed; final documentation pending.
 **Last updated:** December 29, 2026
 
 ## Verification Results
@@ -32,9 +32,11 @@
 | Access control verification | Share permissions, NTFS ACL and group membership match the lab design | PASS — Evidence confirmed | [PowerShell verification](./04-least-privilege-resource-access/04-access-control-verification.png) |
 | Finance-Readers access | Alex reads; cannot write | PASS — Evidence confirmed | [Read test](./04-least-privilege-resource-access/05-authorized-read-access.png), [Write denial](./04-least-privilege-resource-access/06-write-access-denied.png) |
 | Unauthorized access | Jamie denied | PASS — Evidence confirmed | [Access denial](./04-least-privilege-resource-access/07-unauthorized-access-denied.png) |
-| Password reset | Password change and login succeed | Pending | — |
-| Account disable/enable | Fresh sign-in blocked, then restored | Pending | — |
-| DNS repair | Lookup fails then succeeds in a controlled troubleshooting exercise | Pending — Separate from closed INC-001 | — |
+| Password reset | Password change and login succeed | PASS — Operator-reported completion | [Diagnosis](./05-help-desk-troubleshooting/01-password-reset-diagnosis.png), [Password change](./05-help-desk-troubleshooting/02-password-change-required.png), [Sign-in verification](./05-help-desk-troubleshooting/03-password-reset-verification.png) |
+| Account disable/enable | Fresh sign-in blocked, then restored | PASS — Operator-reported completion | [Disabled status](./05-help-desk-troubleshooting/04-disabled-account-verification.png), [Sign-in denial](./05-help-desk-troubleshooting/05-disabled-account-sign-in-denied.png), [Restoration](./05-help-desk-troubleshooting/06-account-restoration.png), [Authentication](./05-help-desk-troubleshooting/07-restored-domain-authentication.png) |
+| DNS baseline | Internal LDAP SRV lookup succeeds | PASS — Operator-reported completion | [DNS baseline](./05-help-desk-troubleshooting/08-dns-baseline.png) |
+| DNS fault diagnosis | Incorrect resolver causes lookup failure while direct LDAP connectivity remains available | PASS — Operator-reported completion | [Fault diagnosis](./05-help-desk-troubleshooting/09-dns-failure-diagnosis.png) |
+| DNS repair | Correct resolver restored, lookup succeeds and secure channel healthy | PASS — Operator-reported completion; separate from INC-001 | [Repair verification](./05-help-desk-troubleshooting/10-dns-repair-verification.png) |
 
 ## Phase 1 — Infrastructure Deployment
 
@@ -89,6 +91,19 @@ All Phase 4 verification results are confirmed. File deletion was not separately
 
 [View Phase 4 implementation documentation](./04-least-privilege-resource-access/README.md)
 
+## Phase 5 — Help Desk Troubleshooting
+
+**Status:** Completed — All three controlled exercises completed, with screenshots captured as reported by the lab operator.
+
+- Simulated a forgotten password for Alex Finance and performed an administrative password reset with a mandatory password change at next sign-in.
+- Verified restored standard-user authentication on WS01.
+- Simulated a disabled account for Jamie Support, reproduced the sign-in restriction, re-enabled the account, and verified restored access.
+- Established a DNS baseline, introduced an incorrect resolver on WS01, and used DNS and direct LDAP connectivity tests to isolate the fault.
+- Restored the correct DNS server and verified internal name resolution and domain connectivity.
+- Recorded all three controlled incident resolutions without granting additional user privileges.
+
+[View Phase 5 implementation documentation](./05-help-desk-troubleshooting/README.md)
+
 ## Troubleshooting Notes
 
 ### INC-001 — Intermittent DNS Resolution Timeouts
@@ -117,6 +132,46 @@ All Phase 4 verification results are confirmed. File deletion was not separately
 - **Observed result:** Both standard-user sign-ins are recorded as successful in the verification log; the exact workaround used has not been confirmed.
 - **Status:** Resolved — confirmed by the lab operator; exact resolution method not recorded.
 - **Lessons learned:** Authentication and authorization are distinct; troubleshoot access restrictions before granting additional privileges.
+
+### INC-003 — Forgotten User Password (Controlled Exercise)
+
+- **Date:** December 29, 2026
+- **Affected account:** Alex Finance
+- **Symptom:** Simulated forgotten domain password.
+- **Diagnosis:** Inspected account status, lockout status and password timestamp using PowerShell.
+- **Corrective action:** Reset the password securely and required a password change at next sign-in.
+- **Observed result:** Successful password change and restored domain sign-in, as reported by the lab operator.
+- **Status:** Resolved.
+- **Lessons learned:** Verify identity before resetting passwords; use secure input and preserve standard-user privileges.
+
+[Diagnosis](./05-help-desk-troubleshooting/01-password-reset-diagnosis.png) · [Resolution evidence](./05-help-desk-troubleshooting/03-password-reset-verification.png)
+
+### INC-004 — Disabled User Account (Controlled Exercise)
+
+- **Date:** December 29, 2026
+- **Affected account:** Jamie Support
+- **Symptom:** Domain sign-in denied after intentionally disabling the test account.
+- **Root cause:** Active Directory account disabled as part of the exercise.
+- **Corrective action:** Re-enabled the account and confirmed enabled status.
+- **Observed result:** Restored domain authentication, as reported by the lab operator.
+- **Status:** Resolved.
+- **Lessons learned:** Inspect account status and confirm authorization before restoring access; validate with a fresh sign-in.
+
+[Sign-in denial](./05-help-desk-troubleshooting/05-disabled-account-sign-in-denied.png) · [Resolution evidence](./05-help-desk-troubleshooting/07-restored-domain-authentication.png)
+
+### INC-005 — DNS Misconfiguration (Controlled Exercise)
+
+- **Date:** December 29, 2026
+- **Affected system:** WS01
+- **Symptom:** Internal DNS lookup failure following a simulated DNS configuration fault.
+- **Root cause:** Workstation configured with an incorrect DNS server (`192.168.56.254`).
+- **Diagnosis:** Compared DNS client configuration, LDAP SRV lookup results and direct connectivity to DC01 on TCP port 389.
+- **Corrective action:** Restored DNS to `192.168.56.10` and flushed the resolver cache.
+- **Observed result:** Internal DNS resolution and domain connectivity restored, as reported by the lab operator.
+- **Status:** Resolved — separate from INC-001.
+- **Lessons learned:** Direct IP connectivity and DNS resolution are separate checks; validate both before changing unrelated network settings.
+
+[Baseline](./05-help-desk-troubleshooting/08-dns-baseline.png) · [Diagnosis](./05-help-desk-troubleshooting/09-dns-failure-diagnosis.png) · [Resolution evidence](./05-help-desk-troubleshooting/10-dns-repair-verification.png)
 
 ---
 
