@@ -85,7 +85,7 @@ Get-ADUser -Filter * -SearchBase $SearchBase `
 Import-Csv -Path $AuditPath | Format-Table -AutoSize
 ```
 
-![PowerShell user audit](06-powershell-user-audit.png)
+![PowerShell user audit](05-powershell-user-audit.png)
 
 [View Active Directory user audit CSV](ad-user-audit.csv)
 
