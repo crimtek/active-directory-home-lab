@@ -1,6 +1,6 @@
 # Lab Verification Log
 
-**Status:** In progress — Phase 1 deployed; Phase 2 configuration and standard-user authentication recorded.
+**Status:** In progress — Phases 1 and 2 completed; subsequent lab exercises pending.
 **Last updated:** December 29, 2026
 
 ## Verification Results
@@ -17,8 +17,8 @@
 | Secure channel integrity | Test-ComputerSecureChannel returns True | PASS — Returned True | [Secure channel verification](./01-infrastructure-deployment/04-domain-membership-verification.png) |
 | OU and user creation | Lab OUs and two enabled users | PASS — Recorded in Phase 2 verification log | [AD object verification](./02-identity-access-management/05-ad-object-verification.png) |
 | Domain join and sign-in | WS01 joined; domain users sign in | PASS — Both standard-user sign-ins recorded in Phase 2 verification log | [Alex](./02-identity-access-management/06-alex-domain-authentication.png), [Jamie](./02-identity-access-management/07-jamie-domain-authentication.png) |
-| Security group membership | Alex belongs to Finance-Readers; Jamie does not | Pending evidence review | [Group membership](./02-identity-access-management/03-security-group-membership.png) |
-| Workstation OU placement | WS01 is located in Lab/Workstations | Pending evidence review | [Workstation OU](./02-identity-access-management/04-workstation-ou.png) |
+| Security group membership | Alex belongs to Finance-Readers; Jamie does not | PASS — Group membership confirmed by lab operator | [Group membership](./02-identity-access-management/03-security-group-membership.png) |
+| Workstation OU placement | WS01 is located in Lab/Workstations | PASS — Workstation OU placement confirmed by lab operator | [Workstation OU](./02-identity-access-management/04-workstation-ou.png) |
 | GPO application | 300-second inactivity policy applied | Pending | — |
 | Finance-Readers access | Alex reads; cannot write | Pending | — |
 | Unauthorized access | Jamie denied | Pending | — |
@@ -42,12 +42,12 @@
 
 ## Phase 2 — Identity & Access Management
 
-**Status:** OU and user creation and standard-user sign-in recorded as passed; group membership and workstation placement evidence to be checked.
+**Status:** Completed — All Phase 2 verification checks passed, as confirmed by the lab operator.
 
 - Established a Lab OU hierarchy.
 - Provisioned standard domain users Alex Finance and Jamie Support.
 - Recorded successful standard-user authentication on WS01.
-- Configured the Finance-Readers group and workstation OU as part of the phase; verify the corresponding evidence before marking these checks as passed.
+- Verified Finance-Readers group membership and WS01 placement in the Lab/Workstations OU, as confirmed by the lab operator.
 
 [View Phase 2 implementation documentation](./02-identity-access-management/README.md)
 
