@@ -9,7 +9,7 @@
 |---|---|---|---|
 | Static IPv4 configuration | DC01: 192.168.56.10; WS01: 192.168.56.20 | PASS — Static addresses configured | [DC01](./01-infrastructure-deployment/01-static-ipv4-configuration.png), [WS01](./01-infrastructure-deployment/01-static-ipv4-configuration2.png) |
 | AD forest creation | corp.example.test; DC01 is a domain controller | PASS — Forest and domain controller verified | [Forest verification](./01-infrastructure-deployment/02-ad-forest-verification.png) |
-| DNS hostname resolution | DC01 resolves to 192.168.56.10 | PASS — Correct address returned; intermittent timeouts observed | [DNS lookup](./01-infrastructure-deployment/03-dns-resolution.png) |
+| DNS hostname resolution | DC01 resolves to 192.168.56.10 | PASS — Correct address returned; prior timeout incident closed | [DNS lookup](./01-infrastructure-deployment/03-dns-resolution.png) |
 | Internal DNS SRV lookup | Domain controller discovery records registered | PASS — SRV registration confirmed by basic DNS diagnostics | [DNS diagnostics](./01-infrastructure-deployment/dns-diagnostics.txt) |
 | Basic DNS diagnostics | Connectivity, authentication and basic DNS tests pass | PASS | [Diagnostic output](./01-infrastructure-deployment/dns-diagnostics.txt) |
 | Domain controller discovery | WS01 locates DC01 | PASS | [Domain verification](./01-infrastructure-deployment/04-domain-membership-verification.png) |
@@ -24,11 +24,11 @@
 | Unauthorized access | Jamie denied | Pending | — |
 | Password reset | Password change and login succeed | Pending | — |
 | Account disable/enable | Fresh sign-in blocked, then restored | Pending | — |
-| DNS repair | Lookup fails then succeeds | Pending | — |
+| DNS repair | Lookup fails then succeeds in a controlled troubleshooting exercise | Pending — Separate from closed INC-001 | — |
 
 ## Phase 1 — Infrastructure Deployment
 
-**Status:** Deployed; DNS response delays remain under investigation.
+**Status:** Completed — Infrastructure deployed and DNS timeout incident closed.
 
 - Deployed DC01 (Windows Server 2022) and WS01 (Windows 11) using Microsoft Hyper-V.
 - Configured static IPv4 addresses on an isolated lab network.
@@ -60,10 +60,10 @@
 - **Affected system:** DC01
 - **Symptom:** DNS queries showed two-second timeouts before returning the correct address.
 - **Diagnosis:** Used nslookup and `dcdiag /test:DNS /DnsBasic /v`.
-- **Observed result:** Connectivity, authentication and basic DNS tests passed; required DNS records were found.
+- **Observed result:** Connectivity, authentication and basic DNS tests passed; required DNS records were found. Incident closure confirmed by the lab operator.
 - **Configuration changes:** None confirmed.
 - **Root cause:** Not determined.
-- **Status:** Under investigation.
+- **Status:** Closed — December 29, 2026.
 - **Lessons learned:** Successful hostname resolution does not rule out response delays.
 
 [View DNS diagnostic output](./01-infrastructure-deployment/dns-diagnostics.txt)
