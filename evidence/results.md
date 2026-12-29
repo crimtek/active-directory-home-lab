@@ -1,6 +1,6 @@
 # Lab Verification Log
 
-**Status:** In progress — Phases 1 and 2 completed; subsequent lab exercises pending.
+**Status:** In progress — Phases 1–3 completed; subsequent lab exercises pending.
 **Last updated:** December 29, 2026
 
 ## Verification Results
@@ -19,7 +19,13 @@
 | Domain join and sign-in | WS01 joined; domain users sign in | PASS — Both standard-user sign-ins recorded in Phase 2 verification log | [Alex](./02-identity-access-management/06-alex-domain-authentication.png), [Jamie](./02-identity-access-management/07-jamie-domain-authentication.png) |
 | Security group membership | Alex belongs to Finance-Readers; Jamie does not | PASS — Group membership confirmed by lab operator | [Group membership](./02-identity-access-management/03-security-group-membership.png) |
 | Workstation OU placement | WS01 is located in Lab/Workstations | PASS — Workstation OU placement confirmed by lab operator | [Workstation OU](./02-identity-access-management/04-workstation-ou.png) |
-| GPO application | 300-second inactivity policy applied | Pending | — |
+| GPO creation and scope | Workstation Security Policy linked to Lab/Workstations | PASS — Operator-confirmed | [GPO creation](./03-group-policy-automation/01-gpo-creation.png) |
+| Inactivity policy configuration | Machine inactivity limit set to 300 seconds | PASS — Operator-confirmed | [Policy configuration](./03-group-policy-automation/02-inactivity-policy-configuration.png) |
+| Group Policy refresh | gpupdate /force completes successfully | PASS — Operator-confirmed | [Policy update](./03-group-policy-automation/03-group-policy-update.png) |
+| GPO application | Workstation GPO applied; InactivityTimeoutSecs equals 300 | PASS — Operator-confirmed | [Policy verification](./03-group-policy-automation/04-gpo-verification.png) |
+| Automatic workstation locking | WS01 locks after 300 seconds of inactivity | PASS — Operator-confirmed behavioral test | Manual observation; [policy verification](./03-group-policy-automation/04-gpo-verification.png) |
+| Group Policy report | Resultant policy HTML report generated | PASS — Operator-confirmed | [Group Policy report](./03-group-policy-automation/group-policy-report.html) |
+| PowerShell user audit | Lab user account information exported to CSV | PASS — Operator-confirmed | [Audit screenshot](./03-group-policy-automation/06-powershell-user-audit.png), [CSV report](./03-group-policy-automation/ad-user-audit.csv) |
 | Finance-Readers access | Alex reads; cannot write | Pending | — |
 | Unauthorized access | Jamie denied | Pending | — |
 | Password reset | Password change and login succeed | Pending | — |
@@ -50,6 +56,19 @@
 - Verified Finance-Readers group membership and WS01 placement in the Lab/Workstations OU, as confirmed by the lab operator.
 
 [View Phase 2 implementation documentation](./02-identity-access-management/README.md)
+
+## Phase 3 — Group Policy & Automation
+
+**Status:** Completed — All Phase 3 checks passed as confirmed by the lab operator.
+
+- Created a workstation security GPO and linked it to the Lab/Workstations OU.
+- Configured a 300-second machine inactivity limit to lock unattended workstations.
+- Refreshed Group Policy on WS01 and verified the applied GPO and effective registry setting.
+- Recorded the automatic workstation locking test as passed based on the lab operator's completion confirmation.
+- Generated a resultant Group Policy HTML report.
+- Used PowerShell to audit Active Directory users and export account information to CSV without modifying directory objects.
+
+[View Phase 3 implementation documentation](./03-group-policy-automation/README.md)
 
 ## Troubleshooting Notes
 
