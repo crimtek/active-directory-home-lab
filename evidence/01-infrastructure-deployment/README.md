@@ -9,9 +9,15 @@ Deployment of a virtual enterprise environment using Microsoft Hyper-V, Windows 
 
 ## 1. Static IPv4 Configuration
 
-Configured static IPv4 addresses for DC01 and WS01 on an isolated virtual network.
+Configured static IPv4 addresses for DC01 and WS01 on an isolated Hyper-V virtual network.
 
-![Network Configuration](01-static-ipv4-configuration.png)
+### DC01 — Domain Controller
+
+![DC01 Network Configuration](01-static-ipv4-configuration.png)
+
+### WS01 — Workstation
+
+![WS01 Network Configuration](01-static-ipv4-configuration2.png)
 
 ## 2. Active Directory Forest
 
