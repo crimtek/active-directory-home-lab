@@ -115,7 +115,7 @@ All Phase 4 verification results are confirmed. File deletion was not separately
 - **Diagnosis:** The error is consistent with Enhanced Session Mode using Remote Desktop Services and the user lacking remote sign-in permission.
 - **Recommended workaround:** Use Basic Session Mode without granting additional privileges.
 - **Observed result:** Both standard-user sign-ins are recorded as successful in the verification log; the exact workaround used has not been confirmed.
-- **Status:** Standard-user authentication recorded as successful; resolution method to be confirmed.
+- **Status:** Resolved — confirmed by the lab operator; exact resolution method not recorded.
 - **Lessons learned:** Authentication and authorization are distinct; troubleshoot access restrictions before granting additional privileges.
 
 ---
