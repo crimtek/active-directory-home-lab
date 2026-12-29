@@ -1,6 +1,6 @@
 # Phase 4 — Least Privilege & Resource Access
 
-**Status:** Completion assumed from the Phase 4 closeout request; confirm the test results against the captured evidence before publishing.
+**Status:** Completed — All Phase 4 verification checks passed. Evidence confirmed by the lab operator.
 
 ## Overview
 
@@ -113,15 +113,15 @@ Expected result: Access is denied because Jamie is not a member of Finance-Reade
 
 | Test | Expected outcome | Recorded status |
 |---|---|---|
-| Finance directory and test file | Directory and synthetic document available | PASS — assumed; confirm evidence |
-| NTFS permissions | Administrative full control; Finance-Readers read only | PASS — assumed; confirm evidence |
-| SMB share permissions | Administrative full control; Finance-Readers read only | PASS — assumed; confirm evidence |
-| Security group and ACL verification | Correct group membership and access grants | PASS — assumed; confirm evidence |
-| Alex — read test | Document successfully read | PASS — assumed; confirm evidence |
-| Alex — write test | Access denied | PASS — assumed; confirm evidence |
-| Jamie — access test | Access denied | PASS — assumed; confirm evidence |
+| Finance directory and test file | Directory and synthetic document available | PASS |
+| NTFS permissions | Administrative full control; Finance-Readers read only | PASS |
+| SMB share permissions | Administrative full control; Finance-Readers read only | PASS |
+| Security group and ACL verification | Correct group membership and access grants | PASS |
+| Alex — read test | Document successfully read | PASS |
+| Alex — write test | Access denied | PASS |
+| Jamie — access test | Access denied | PASS |
 
-These results are provisional until the lab operator confirms the outcomes. The denial tests validate the effective authorization through SMB, not the isolated behavior of each permission layer. File deletion was not separately tested.
+All seven verification checks passed, as confirmed by the lab operator. The denial tests validate the effective authorization through SMB, not the isolated behavior of each permission layer. File deletion was not separately tested.
 
 ## Next Phase — Help Desk Troubleshooting
 
