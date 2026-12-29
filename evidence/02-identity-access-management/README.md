@@ -1,6 +1,6 @@
 # Phase 2 — Identity & Access Management
 
-**Status:** In progress — validation evidence to be confirmed.
+**Status:** Completed — all Phase 2 verification tests passed.
 
 ## Overview
 
@@ -8,7 +8,7 @@ This phase builds on the `corp.example.test` domain by organizing directory obje
 
 ## 1. Organizational Units
 
-The planned directory structure separates users, groups, and workstations into dedicated organizational units (OUs).
+The implemented directory structure separates users, groups, and workstations into dedicated organizational units (OUs).
 
 ```text
 corp.example.test
@@ -22,7 +22,7 @@ corp.example.test
 
 ## 2. Domain User Accounts
 
-Two fictional employees are used to simulate different business roles. Both accounts are intended to remain standard domain users.
+Two fictional employees are used to simulate different business roles. Both accounts were provisioned as standard domain users.
 
 | Name | Username | Department |
 |---|---|---|
@@ -33,13 +33,13 @@ Two fictional employees are used to simulate different business roles. Both acco
 
 ## 3. Security Group Membership
 
-The `Finance-Readers` global security group is designed to contain Alex Finance, but not Jamie Support. Resource permissions and access enforcement will be tested in a later phase.
+The `Finance-Readers` global security group contains Alex Finance, but not Jamie Support. Resource permissions and access enforcement were subsequently verified in Phase 4.
 
 ![Finance-Readers membership](03-security-group-membership.png)
 
 ## 4. Workstation Organization
 
-WS01 is designated for the `Lab/Workstations` OU, allowing workstation-specific Group Policy settings to be targeted in the next phase.
+WS01 was moved to the `Lab/Workstations` OU, allowing workstation-specific Group Policy settings to be targeted in Phase 3.
 
 ![Workstation organizational unit](04-workstation-ou.png)
 
@@ -58,7 +58,7 @@ Get-ADComputer WS01 | Select-Object Name, DistinguishedName
 
 ## 6. Standard-User Authentication
 
-Sign in to WS01 separately using `CORP\alex.finance` and `CORP\jamie.support`. Verify each session with `hostname`, `whoami`, and `whoami /groups`. Alex should have Finance-Readers membership; Jamie should not.
+Both standard domain users successfully signed in to WS01. The verification procedure used `hostname`, `whoami`, and `whoami /groups` to inspect each session. Alex belongs to Finance-Readers; Jamie does not.
 
 ### Alex Finance
 
@@ -73,8 +73,20 @@ Sign in to WS01 separately using `CORP\alex.finance` and `CORP\jamie.support`. V
 - **Symptom:** Windows rejected a standard-user sign-in because the account lacked Remote Desktop Services sign-in rights.
 - **Likely cause:** Hyper-V Enhanced Session Mode uses Remote Desktop technology, and the standard user does not have the required remote sign-in permission.
 - **Proposed corrective action:** Switch WS01 to Basic Session Mode and retry the domain sign-in without elevating the account's privileges.
-- **Resolution status:** Pending confirmation of successful sign-in.
+- **Observed result:** Both standard domain users successfully authenticated on WS01.
+- **Resolution status:** Resolved — confirmed by the lab operator. The exact corrective action was not recorded.
 - **Lesson learned:** Successful domain membership does not grant every sign-in right. Authentication and authorization must be considered separately, and unnecessary privileges should not be assigned to bypass an access restriction.
+
+## Verification Summary
+
+| Test | Result |
+|---|---|
+| Organizational unit creation | PASS |
+| Standard domain user provisioning | PASS |
+| Security group membership | PASS |
+| Workstation OU placement | PASS |
+| Active Directory object verification | PASS |
+| Standard-user domain authentication | PASS |
 
 ## Next Phase — Group Policy & Automation
 
