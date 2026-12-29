@@ -1,102 +1,111 @@
 # Active Directory Administration & Security Lab
-**Isaiah Ficken | Independent IT & Cybersecurity Project**
 
-A reproducible Windows domain lab for practicing help desk workflows, identity and access management, DNS, and Group Policy. The configuration below is a proposed lab design, not a record of a completed deployment. Populate the evidence directory with actual screenshots and results as you complete it.
+**Isaiah Ficken | Independent IT & Cybersecurity Project**  
+**Implementation completed:** December 29, 2026
+
+An isolated, two-machine Windows enterprise lab built to practice systems administration, identity and access management, centralized security policies, resource authorization, and help desk troubleshooting. This repository documents the deployment, test procedures, observed outcomes, and incident resolutions.
+
+[Technical portfolio (PDF)](./Portfolio.pdf) · [Verification log](./evidence/results.md) · [Deployment guide](./docs/Deployment-Guide.md)
+
+## Lab at a glance
+
+| Implementation milestone | Recorded outcome |
+|---|---|
+| Infrastructure | Domain controller, internal DNS, and domain-joined workstation operational |
+| Identity management | Two standard users, dedicated OUs, and role-based group membership |
+| Group Policy | 300-second workstation inactivity limit applied and tested |
+| Resource security | Read-only access for authorized user; unauthorized access denied |
+| Help desk | Three controlled incidents diagnosed, corrected, and retested |
+
+All five hands-on phases are complete. The verification log records 30 passing checks and five closed/resolved incidents, including two encountered during setup and three controlled exercises. Results reflect the lab operator's reported and documented observations; the automatic locking test was observed manually.
 
 ## Environment
 
-| System | Role | IPv4 /24 | DNS |
+| System | Operating system / role | IPv4 | Internal DNS |
 |---|---|---|---|
-| DC01 | Windows Server 2022 or 2025, AD DS + DNS | 192.168.56.10 | 192.168.56.10 |
-| WS01 | Windows 11 Pro / Enterprise client | 192.168.56.20 | 192.168.56.10 |
+| DC01 | Windows Server 2022 Standard Evaluation; AD DS, DNS, lab SMB share | `192.168.56.10/24` | DC01 |
+| WS01 | Windows 11 domain workstation | `192.168.56.20/24` | `192.168.56.10` |
 
-Domain: `corp.example.test` (NetBIOS: `CORP`). Use an isolated virtual network with no default gateway; do not bridge to a workplace network. Use licensed or evaluation media. Install updates before isolation, and use only synthetic accounts. Suggested VM resources: 2 vCPU, 4 GB RAM, 60 GB disk per VM (increase as needed). Run commands in elevated Windows PowerShell on the indicated VM. Do not run these commands against a real organization.
+- **Hypervisor:** Microsoft Hyper-V, Generation 2 VMs
+- **Network:** isolated private virtual switch (`AD-Lab-Switch`); no default gateway
+- **Forest/domain:** `corp.example.test`; NetBIOS: `CORP`
+- **Security model:** standard domain accounts, scoped Group Policy, security groups, SMB and NTFS permissions
 
-## 1. Build the domain
-
-On the server, rename it to `DC01`, reboot, then configure the static IPv4 and DNS values above using the adapter's IPv4 settings. Ensure the subnet does not overlap with another local network. Run:
-
-```powershell
-Install-WindowsFeature AD-Domain-Services -IncludeManagementTools
-Install-ADDSForest -DomainName 'corp.example.test' -DomainNetbiosName 'CORP' -InstallDns
+```mermaid
+flowchart TD
+    H[Hyper-V host] --> S[Private lab switch / 192.168.56.0/24]
+    S --> D[DC01 / 192.168.56.10 / AD DS + DNS + FinanceLab]
+    S --> W[WS01 / 192.168.56.20 / Windows 11]
+    W <-->|Domain authentication and SMB| D
 ```
 
-Choose a strong, unique DSRM password when prompted. Allow the server to reboot; sign in as `CORP\Administrator`. Verify AD and DNS:
+## Implementation documentation
 
-```powershell
-Get-ADDomain
-Get-ADDomainController
-Resolve-DnsName -Type SRV _ldap._tcp.dc._msdcs.corp.example.test
-dcdiag /test:dns
-```
-
-Review warnings in context: an isolated domain may not resolve external names. The internal SRV lookup must resolve to the domain controller.
-
-## 2. Create organizational units, accounts, and groups
-
-Copy `scripts/Initialize-Lab.ps1` to DC01. Inspect it first, then run in elevated Windows PowerShell using `.Initialize-Lab.ps1` (from the script's directory). The script creates a Lab OU with Users, Groups, and Workstations child OUs, two synthetic users, and a Finance-Readers global security group. It prompts for each user's password; it contains no stored credentials. It refuses to run in another domain. It is intended for a fresh lab, not a production environment.
-
-```powershell
-Get-ADOrganizationalUnit -Filter * | Select-Object Name, DistinguishedName
-Get-ADGroupMember Finance-Readers
-Get-ADUser -Filter * -SearchBase 'OU=Users,OU=Lab,DC=corp,DC=example,DC=test'
-```
-
-## 3. Join a workstation and verify authentication
-
-On WS01, configure its IP and DNS as shown above. Rename it to WS01 and reboot if needed. Verify the domain controller is discoverable, then join:
-
-```powershell
-Resolve-DnsName -Type SRV _ldap._tcp.dc._msdcs.corp.example.test
-Add-Computer -DomainName 'corp.example.test' -Credential (Get-Credential 'CORP\Administrator') -Restart
-```
-
-On DC01, move the joined workstation into the lab OU:
-
-```powershell
-Get-ADComputer WS01 | Move-ADObject -TargetPath 'OU=Workstations,OU=Lab,DC=corp,DC=example,DC=test'
-```
-
-Sign in on WS01 as `CORP\alex.finance`. Run `whoami`, `whoami /groups` and `Test-ComputerSecureChannel` (the latter from an elevated session). Verify the user is not a local administrator.
-
-## 4. Apply Group Policy
-
-On DC01, open Group Policy Management (`gpmc.msc`). Create a GPO named `Lab-Workstation-Lock` and link it to the Workstations OU. Edit Computer Configuration > Policies > Windows Settings > Security Settings > Local Policies > Security Options > Interactive logon: Machine inactivity limit. Set 300 seconds. Do not modify Default Domain Policy for this exercise.
-
-On WS01, run `gpupdate /force` and then `gpresult /r /scope computer` as an administrator. Check that the GPO appears in the applied list; verify that the workstation locks after the configured idle time.
-
-## 5. Demonstrate least privilege
-
-On DC01, create `C:\LabData\Finance` with a harmless sample file. Using folder Properties > Security, keep SYSTEM and Administrators full control; remove broad inherited user access from this test folder only and grant `CORP\Finance-Readers` Read & execute. Share the folder as `FinanceLab` with Administrators full control and Finance-Readers read access; remove any broad share entries. Do not alter permissions outside the lab folder.
-
-From WS01, sign in separately as `CORP\alex.finance` and `CORP\jamie.support`. Open `\\DC01\FinanceLab`. Expected: Alex can read but not write; Jamie cannot access the share. Log off and back on when changing group membership to refresh the access token.
-
-## 6. Practice help desk troubleshooting
-
-| Ticket | Procedure | Expected outcome |
+| Phase | Focus | Evidence |
 |---|---|---|
-| Forgotten password | Verify identity using a simulated support procedure; reset Alex's password with the command below; require change at next logon. | User can set a new password and authenticate. |
-| Disabled account | Disable and re-enable Jamie's account from ADUC or PowerShell; test with fresh online sign-in attempts. | Disabled account cannot establish a fresh domain sign-in; access restored after enabling. |
-| DNS misconfiguration | Temporarily set WS01 DNS to an unused address on the isolated subnet; query the AD SRV record. Restore DC01 DNS and flush the cache. | Internal DNS query fails before repair and succeeds after. |
+| 01 | Infrastructure Deployment | [Implementation walkthrough](./evidence/01-infrastructure-deployment/README.md) |
+| 02 | Identity & Access Management | [Implementation walkthrough](./evidence/02-identity-access-management/README.md) |
+| 03 | Group Policy & Automation | [Implementation walkthrough](./evidence/03-group-policy-automation/README.md) |
+| 04 | Least Privilege & Resource Access | [Implementation walkthrough](./evidence/04-least-privilege-resource-access/README.md) |
+| 05 | Help Desk Troubleshooting | [Implementation walkthrough](./evidence/05-help-desk-troubleshooting/README.md) |
+| 06 | Final Documentation | This README, [portfolio](./Portfolio.pdf), and [verification log](./evidence/results.md) |
 
-```powershell
-# DC01: reset only the synthetic lab user
-Set-ADAccountPassword -Identity alex.finance -Reset -NewPassword (Read-Host 'Temporary lab password' -AsSecureString)
-Set-ADUser -Identity alex.finance -ChangePasswordAtLogon $true
-Disable-ADAccount -Identity jamie.support
-# Test fresh sign-in before enabling again
-Enable-ADAccount -Identity jamie.support
-# WS01: after restoring DNS adapter settings
-ipconfig /flushdns
-Resolve-DnsName -Type SRV _ldap._tcp.dc._msdcs.corp.example.test
-```
+## Selected implementation evidence
 
-## 7. Evidence and results
+### Domain integration
 
-Use `evidence/results.md` to document actual outcomes, including failures and corrections. Suggested screenshots: AD Users and Computers OU structure, group membership, WS01 domain sign-in, applied GPO, read/denied share tests, and troubleshooting before/after. Redact credentials, real usernames, identifiers and unrelated host details. Do not upload VM disks or passwords. The PDF overview is a design brief until these results are verified.
+Verified workstation identity, domain membership, domain controller discovery, and secure channel integrity using PowerShell. `Test-ComputerSecureChannel` returned `True`.
 
-## References
-- [Microsoft Learn: Install AD DS](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-/)
-- [Microsoft Learn: Install-ADDSForest](https://learn.microsoft.com/powershell/module/addsdeployment/install-addsforest)
-- [Microsoft Learn: Active Directory PowerShell module](https://learn.microsoft.com/en-us/powershell/module/activedirectory/)
-- [Microsoft Learn: Group Policy overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-overview)
+![WS01 domain membership and secure channel verification](./evidence/01-infrastructure-deployment/04-domain-membership-verification.png)
+
+### Centralized security
+
+Linked `Workstation Security Policy` to the Workstations OU and configured a 300-second machine inactivity limit. Verified the applied policy and effective registry value. Also generated a Group Policy report and exported an Active Directory user audit to CSV.
+
+![Applied GPO and registry verification](./evidence/03-group-policy-automation/04-gpo-verification.png)
+
+### Role-based resource access
+
+Configured `FinanceLab` using layered SMB and NTFS permissions. Alex Finance could read the synthetic quarterly report but could not write to the share. Jamie Support was denied access. Neither test user required administrative rights.
+
+| Principal | Read | Write |
+|---|---|---|
+| Finance-Readers (Alex) | Allowed | Denied |
+| Jamie Support | Denied | Denied |
+| Administrators | Configured full control | Configured full control |
+
+![Unauthorized access denied](./evidence/04-least-privilege-resource-access/07-unauthorized-access-denied.png)
+
+### Troubleshooting and recovery
+
+Simulated an incorrect DNS resolver on WS01, compared service-record lookup results with direct LDAP connectivity, restored DC01 as the DNS server, and verified domain connectivity.
+
+![DNS repair verification](./evidence/05-help-desk-troubleshooting/10-dns-repair-verification.png)
+
+## Incident register
+
+| ID | Incident | Type | Status |
+|---|---|---|---|
+| INC-001 | Intermittent DNS resolution timeouts | Observed | Closed; root cause not recorded |
+| INC-002 | Remote sign-in permission denied | Observed | Resolved; exact workaround not recorded |
+| INC-003 | Forgotten user password | Controlled exercise | Resolved |
+| INC-004 | Disabled user account | Controlled exercise | Resolved |
+| INC-005 | DNS misconfiguration | Controlled exercise | Resolved |
+
+See the [verification log](./evidence/results.md) for detailed test results, linked evidence, and lessons learned.
+
+## Reproducing the lab
+
+The [deployment guide](./docs/Deployment-Guide.md) contains configuration procedures. The [initialization script](./scripts/Initialize-Lab.ps1) is an optional fresh-lab bootstrap, not a script to rerun on the completed environment. The [user audit script](./scripts/Export-ADUserAudit.ps1) exports the synthetic lab accounts without modifying them.
+
+Use isolated VMs, licensed or evaluation installation media, unique lab passwords, and non-production data. Review scripts before running them. Do not use this lab configuration as a production security baseline.
+
+## Technical competencies
+
+Active Directory Domain Services · Windows Server · Windows 11 · Hyper-V · DNS · Group Policy · PowerShell · Identity and Access Management · SMB · NTFS · Network Troubleshooting · Technical Support · Incident Documentation
+
+## Scope and limitations
+
+This is an independent learning environment, not a production deployment or penetration test. The SMB share is hosted on the domain controller for lab simplicity; a dedicated file server would ordinarily provide better separation. The lab does not test multi-controller replication, high availability, backup restoration, or enterprise-scale controls. File deletion was not independently tested. The first DNS incident was closed without a documented root cause, and the exact resolution method for the remote sign-in incident was not recorded.
+
+No real employee data or credentials belong in this repository.
